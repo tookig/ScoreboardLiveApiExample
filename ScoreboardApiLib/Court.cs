@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace ScoreboardLiveApi {
-  public class Court {
+  public class Court : Helpers.ICopyable<Court> {
     public class CourtResponse : ScoreboardResponse {
       [JsonPropertyName("courts")]
       public List<Court> Courts { get; set; }
@@ -27,6 +27,15 @@ namespace ScoreboardLiveApi {
 
     public override string ToString() {
       return String.Format("CourtID: {0}, Name: {1}, MatchID: {2}", CourtID, Name, MatchID);
+    }
+
+    public Court DeepCopy() {
+      return new Court() {
+        CourtID = CourtID,
+        MatchID = MatchID,
+        Name = Name,
+        Venue = Venue?.DeepCopy()
+      };
     }
   }
 }
