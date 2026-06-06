@@ -16,13 +16,13 @@ namespace ScoreboardLiveApi {
 
     public static Special FromString(string value) {
       if (string.IsNullOrEmpty(value)) return None;
-      switch (value) {
-        case "none": return None;
-        case "walkover": return WalkOver;
-        case "disqualified": return Disqualified;
-        case "retired": return Retired;
-        default: throw new ArgumentException("Invalid special value");
-      }
+      return value switch {
+        "none" => None,
+        "walkover" => WalkOver,
+        "disqualified" => Disqualified,
+        "retired" => Retired,
+        _ => throw new ArgumentException("Invalid special value"),
+      };
     }
 
     public override string ToString() {
@@ -41,12 +41,14 @@ namespace ScoreboardLiveApi {
       return Value.GetHashCode();
     }
 
-    public static bool operator ==(Special s1, Special s2) {
+    public static bool operator ==(Special? s1, Special? s2) {
+      if (ReferenceEquals(s1, s2)) return true;
+      if (s1 is null || s2 is null) return false;
       return s1.Equals(s2);
     }
 
-    public static bool operator !=(Special s1, Special s2) {
-      return !s1.Equals(s2);
+    public static bool operator !=(Special? s1, Special? s2) {
+      return !(s1 == s2);
     }
 
     public static implicit operator string(Special s) {
