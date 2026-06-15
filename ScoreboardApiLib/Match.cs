@@ -72,10 +72,15 @@ namespace ScoreboardLiveApi {
     [JsonPropertyName("tag")]
     public string? Tag { get; set; }
 
-    [JsonPropertyName("logo1")]
-    public string? Logo1 { get; set; }
-    [JsonPropertyName("logo2")]
-    public string? Logo2 { get; set; }
+    // Asymmetric on the wire: SENT to the server as team1flag/team2flag = the bare country code
+    // (see ApiHelper.CreateMatch/UpdateMatch, which build the form data manually), but RETURNED
+    // by the server on reads as team1logo/team2logo = a relative logo URL ending in "{code}.svg"
+    // — which is what these JSON names map. So this property holds the code when sending and the
+    // logo URL when read back; callers comparing the two must reconcile those forms.
+    [JsonPropertyName("team1logo")]
+    public string? Team1Flag { get; set; }
+    [JsonPropertyName("team2logo")]
+    public string? Team2Flag { get; set; }
 
     [JsonIgnore]
     public DateTime StartTime {

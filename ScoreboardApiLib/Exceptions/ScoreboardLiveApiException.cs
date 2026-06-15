@@ -31,6 +31,24 @@ namespace ScoreboardLiveApi {
     public List<string> ScoreboardApiErrors { get; set; }
 
     /// <summary>
+    /// The API route that was called (ex: api/court/assign_match). Set by the ApiHelper when available.
+    /// </summary>
+    public string? Route { get; set; }
+
+    /// <summary>
+    /// The parameters that were sent in the request body, with sensitive/noise fields removed.
+    /// Set by the ApiHelper when available. Useful for diagnosing what the client tried to send.
+    /// </summary>
+    public IReadOnlyDictionary<string, string?>? RequestParameters { get; set; }
+
+    /// <summary>
+    /// The raw, unparsed response body returned by the server. Set by the ApiHelper when available.
+    /// Useful when the server returns a non-JSON error (ex: a PHP fatal error page) that can't be
+    /// surfaced through <see cref="ScoreboardApiErrors"/>.
+    /// </summary>
+    public string? RawResponseBody { get; set; }
+
+    /// <summary>
     /// Constructor
     /// </summary>
     /// <param name="statusCode">Http status code</param>

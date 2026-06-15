@@ -192,8 +192,8 @@ namespace ScoreboardLiveApi {
         { "team2player2team", match.Team2Player2Team },
         { "umpire", match.Umpire },
         { "servicejudge", match.ServiceJudge },
-        { "logo1", match.Logo1 },
-        { "logo2", match.Logo2 }
+        { "team1flag", match.Team1Flag },
+        { "team2flag", match.Team2Flag }
       };
       if (tournament != null) {
         formData.Add("tournamentid", tournament.TournamentID.ToString());
@@ -237,8 +237,8 @@ namespace ScoreboardLiveApi {
         { "starttime", match.StartTime.ToString("yyyy-MM-dd HH:mm") },
         { "umpire", match.Umpire },
         { "servicejudge", match.ServiceJudge },
-        { "logo1", match.Logo1 },
-        { "logo2", match.Logo2 }
+        { "team1flag", match.Team1Flag },
+        { "team2flag", match.Team2Flag }
       };
       if (!string.IsNullOrEmpty(match.Tag)) {
         formData.Add("tag", match.Tag);
@@ -485,15 +485,45 @@ namespace ScoreboardLiveApi {
       }
       // Send the request
       HttpResponseMessage response = await TrySendAsync(request);
-      // Try and parse the json
-      T scoreboardResponse = await TryReadResponse<T>(response);
+      // Read the raw body up front so it can be attached to error reports even when it isn't valid json.
+      string rawBody = await response.Content.ReadAsStringAsync();
+      // Try and parse the json. A parse failure is only fatal on an otherwise-successful request;
+      // on an error response we still want to surface the status code and raw body below.
+      T? scoreboardResponse = null;
+      Exception? parseError = null;
+      try {
+        scoreboardResponse = JsonSerializer.Deserialize<T>(rawBody, m_jsonDefaultOptions);
+      } catch (Exception e) {
+        parseError = e;
+      }
       // Throw error if request is not successfull
       if (!response.IsSuccessStatusCode) {
-        OnError(ApiHelperErrorEventArgs.ErrorStage.HttpError, new ScoreboardLiveApiException(response.StatusCode, scoreboardResponse));
-        throw (new ScoreboardLiveApiException(response.StatusCode, scoreboardResponse));
+        ScoreboardLiveApiException apiException = new(response.StatusCode, scoreboardResponse) {
+          Route = route,
+          RequestParameters = SanitizeRequestParameters(formData),
+          RawResponseBody = rawBody
+        };
+        OnError(ApiHelperErrorEventArgs.ErrorStage.HttpError, apiException);
+        throw apiException;
+      }
+      // The request succeeded, so we expected valid json. If we couldn't parse it, that's a real error.
+      if (scoreboardResponse == null) {
+        Exception error = parseError ?? new Exception("Message deserialization returned null value");
+        OnError(ApiHelperErrorEventArgs.ErrorStage.ParseError, error);
+        throw error;
       }
       // Return the response
       return scoreboardResponse;
+    }
+
+    /// <summary>
+    /// Create a copy of the request parameters suitable for diagnostics, removing fields that are
+    /// either noise or sensitive (the per-request random nonce; auth is sent as a header, not here).
+    /// </summary>
+    private static IReadOnlyDictionary<string, string?> SanitizeRequestParameters(Dictionary<string, string?> formData) {
+      Dictionary<string, string?> copy = new(formData);
+      copy.Remove("randomStuff");
+      return copy;
     }
 
     /// <summary>
