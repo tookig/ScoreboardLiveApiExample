@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text.Json.Serialization;
 
 namespace ScoreboardLiveApi {
@@ -33,10 +34,10 @@ namespace ScoreboardLiveApi {
     public DateTime? Time {
       get {
         if (string.IsNullOrEmpty(TimeString)) return null;
-        return DateTime.TryParse(TimeString, out DateTime result) ? result : null;
+        return DateTime.TryParse(TimeString, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime result) ? result : null;
       }
       set {
-        TimeString = value?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty;
+        TimeString = value?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
       }
     }
 

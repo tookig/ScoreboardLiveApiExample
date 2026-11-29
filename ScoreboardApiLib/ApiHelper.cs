@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 using System.Linq;
+using System.Globalization;
 
 namespace ScoreboardLiveApi {
   public class ApiHelper {
@@ -181,7 +182,7 @@ namespace ScoreboardLiveApi {
       Dictionary<string, string?> formData = new() {
         { "category", match.Category },
         { "sequencenumber", match.TournamentMatchNumber.ToString() },
-        { "starttime", match.StartTime.ToString("yyyy-MM-dd HH:mm") },
+        { "starttime", match.StartTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) },
         { "team1player1name", match.Team1Player1Name },
         { "team1player1team", match.Team1Player1Team },
         { "team1player2name", match.Team1Player2Name },
@@ -234,7 +235,7 @@ namespace ScoreboardLiveApi {
       Dictionary<string, string?> formData = new() {
         { "matchid", match.MatchID.ToString() },
         { "sequencenumber", match.TournamentMatchNumber.ToString() },
-        { "starttime", match.StartTime.ToString("yyyy-MM-dd HH:mm") },
+        { "starttime", match.StartTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) },
         { "umpire", match.Umpire },
         { "servicejudge", match.ServiceJudge },
         { "team1flag", match.Team1Flag },

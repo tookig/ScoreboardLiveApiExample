@@ -89,7 +89,7 @@ namespace ScoreboardLiveApi {
         return DateTime.ParseExact(JsonStartTime, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
       }
       set {
-        JsonStartTime = value.ToString("yyyy-MM-dd HH:mm:00");
+        JsonStartTime = value.ToString("yyyy-MM-dd HH:mm:00", CultureInfo.InvariantCulture);
       }
     }
 
@@ -100,7 +100,7 @@ namespace ScoreboardLiveApi {
         return DateTime.ParseExact(JsonFirstPoint, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
       }
       set {
-        JsonFirstPoint = value.ToString("yyyy-MM-dd HH:mm:ss");
+        JsonFirstPoint = value.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
       }
     }
 
@@ -111,7 +111,7 @@ namespace ScoreboardLiveApi {
         return DateTime.ParseExact(JsonLastPoint, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
       }
       set {
-        JsonLastPoint = value.ToString("yyyy-MM-dd HH:mm:ss");
+        JsonLastPoint = value.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
       }
     }
 
