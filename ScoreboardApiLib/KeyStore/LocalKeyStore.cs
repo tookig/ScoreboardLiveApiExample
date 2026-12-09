@@ -2,8 +2,15 @@
 using System.Collections.Generic;
 using System.Runtime.Serialization;
 using System.IO;
+using System.Text.Json.Serialization;
 
 namespace ScoreboardLiveApi {
+  /// <summary>
+  /// Keystore able to store devices for a single web site.
+  /// 
+  /// The key store is saved as json. Files saved by older versions of this library (using the BinaryFormatter)
+  /// can still be loaded on runtimes that support it, and are converted to json the next time they are saved.
+  /// </summary>
   [Serializable]
   public class LocalKeyStore: IKeyStore {
     private readonly List<Device> m_devices;
@@ -27,29 +34,34 @@ namespace ScoreboardLiveApi {
     }
 
     public void Save(string filename) {
-      FileStream stream = new(filename, FileMode.Create);
-      using (stream) {
-#pragma warning disable SYSLIB0011 // Type or member is obsolete
-        System.Runtime.Serialization.Formatters.Binary.BinaryFormatter formatter = new();
-#pragma warning restore SYSLIB0011 // Type or member is obsolete
-        formatter.Serialize(stream, this);
-      }
+      KeyStoreFile.WriteJson(filename, new FileData() { Version = c_jsonVersion, Devices = m_devices });
     }
 
     public static LocalKeyStore Load(string filename) {
       if (!File.Exists(filename)) {
         return new LocalKeyStore();
       }
-      FileStream stream = new(filename, FileMode.Open);
-      using (stream) {
-#pragma warning disable SYSLIB0011 // Type or member is obsolete
-        System.Runtime.Serialization.Formatters.Binary.BinaryFormatter formatter = new();
-#pragma warning restore SYSLIB0011 // Type or member is obsolete
-        return (LocalKeyStore)formatter.Deserialize(stream);
+      if (!KeyStoreFile.IsJson(filename)) {
+        return KeyStoreFile.ReadLegacy<LocalKeyStore>(filename);
       }
+      LocalKeyStore store = new();
+      store.m_devices.AddRange(KeyStoreFile.ReadJson<FileData>(filename).Devices ?? []);
+      return store;
     }
 
-    #region Serialization
+    #region Json file format
+    private const int c_jsonVersion = 2;
+
+    private class FileData {
+      [JsonPropertyName("version")]
+      public int Version { get; set; }
+
+      [JsonPropertyName("devices")]
+      public List<Device>? Devices { get; set; }
+    }
+    #endregion
+
+    #region Legacy serialization (only used to read files saved by older versions)
     private const int c_version = 1;
     private const string c_id_version = "Settings.version";
     private const string c_id_devices = "Settings.devices";

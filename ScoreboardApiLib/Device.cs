@@ -13,7 +13,8 @@ public class Device : Helpers.ICopyable<Device> {
     [JsonPropertyName("activationCode")]
     public string? DeviceCode { get; set; }
 
-    [JsonPropertyName("expiresAt")]
+    // Private, so it must be explicitly included to be read from and written to json
+    [JsonInclude, JsonPropertyName("expiresAt")]
     private string? JsonExpires { get; set; }
 
     [JsonIgnore]

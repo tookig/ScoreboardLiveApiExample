@@ -475,6 +475,8 @@ Create a link from a class to a match. The player or pair that ends up at the pl
 # Changelog
 
 #### 2026-12-09
+* The key stores (**LocalKeyStore** and **LocalDomainKeyStore**) are now saved as json instead of using the *BinaryFormatter*, which is removed in .NET 9 and later. Key store files saved by older versions can still be loaded when running on .NET 8, and are converted to json the next time they are saved.
+* The expiry time of a device is now read from the server response.
 * API documentation brought up to date with the server:
   * Add documentation for *get_uri*, *update_match*, *attach_player*, *detach_player*, *set_score*, *add_class* and *create_link*.
   * *create_match*: the description parameter is named *classdescription*. Add the *classid*, *team1flag* and *team2flag* parameters.
