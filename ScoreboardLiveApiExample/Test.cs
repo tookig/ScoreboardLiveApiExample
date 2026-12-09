@@ -8,7 +8,10 @@ using System.Text;
 namespace ScoreboardLiveApiExample {
   class Test {
     private static readonly ApiHelper api = new("https://demo.scoreboardlive.se");
-    private static readonly string keyStoreFile = string.Format("{0}scoreboardTestDomainAppKeys.bin", AppDomain.CurrentDomain.BaseDirectory);
+    private static readonly string keyStoreFile = string.Format("{0}scoreboardTestDomainAppKeys.json", AppDomain.CurrentDomain.BaseDirectory);
+    // Key store written by older versions of this example (binary format). Only read, never
+    // written, so it is left untouched as a backup.
+    private static readonly string legacyKeyStoreFile = string.Format("{0}scoreboardTestDomainAppKeys.bin", AppDomain.CurrentDomain.BaseDirectory);
 
     static async Task<Unit?> SelectUnit() {
       List<Unit> units = [];
@@ -232,7 +235,14 @@ namespace ScoreboardLiveApiExample {
       // Load the keystore, and select the appropriate key to use for this unit.
       LocalDomainKeyStore keyStore;
       try {
-        keyStore = LocalDomainKeyStore.Load(keyStoreFile);
+        // Use the old key store file until it has been converted to the new one
+        bool convert = !System.IO.File.Exists(keyStoreFile) && System.IO.File.Exists(legacyKeyStoreFile);
+        keyStore = LocalDomainKeyStore.Load(convert ? legacyKeyStoreFile : keyStoreFile);
+        if (convert) {
+          // Save right away, so the keys are available in the new format. The old format
+          // can't be read by newer .NET versions.
+          keyStore.Save(keyStoreFile);
+        }
       } catch (Exception e) {
         Console.WriteLine("Could not read the key store file: {0}", e.Message);
         Console.WriteLine("Creating a new key store. Press any key to continue.");
