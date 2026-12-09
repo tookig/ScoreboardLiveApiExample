@@ -144,10 +144,12 @@ namespace ScoreboardLiveApi {
     /// <param name="limit">Max number of tournaments to get, with the most recent first. 0 if to get all of them.</param>
     public async Task<List<Tournament>> GetTournaments(Device device, int limit) {
       // Create the post data. Limit is the max number of the most recent
-      // tournaments to return.
-      Dictionary<string, string?> formData = new() {
-        { "limit", limit.ToString() }
-      };
+      // tournaments to return. The server only accepts a limit of 1 or more,
+      // so to get all tournaments the parameter is left out.
+      Dictionary<string, string?> formData = [];
+      if (limit > 0) {
+        formData.Add("limit", limit.ToString());
+      }
       Tournament.TournamentResponse tournamentResponse = await SendRequest<Tournament.TournamentResponse>("api/unit/get_tournaments", device, formData);
       return tournamentResponse.Tournaments;
     }

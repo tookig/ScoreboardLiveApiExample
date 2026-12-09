@@ -123,9 +123,9 @@ namespace ScoreboardLiveApiExample {
         return null;
       }
       Console.WriteLine("The following match was created:");
-      Console.WriteLine((Match?)null);
+      Console.WriteLine(serverMatch);
       Console.WriteLine();
-      return null;
+      return serverMatch;
     }
 
     static async Task<Court?> SelectCourt(Device device) {
@@ -147,7 +147,7 @@ namespace ScoreboardLiveApiExample {
       }
       // Get user input
       Console.Write("Select a court: ");
-      return int.TryParse(Console.ReadLine(), out int selection) || selection < 1 || selection > courts.Count
+      return !int.TryParse(Console.ReadLine(), out int selection) || selection < 1 || selection > courts.Count
         ? await SelectCourt(device)
         : courts[selection - 1];
     }

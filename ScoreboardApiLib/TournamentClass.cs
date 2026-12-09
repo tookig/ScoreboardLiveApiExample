@@ -19,7 +19,7 @@ namespace ScoreboardLiveApi {
     [JsonPropertyName("description")]
     public string? Description { get; set; }
 
-    [JsonPropertyName("tournament"), JsonConverter(typeof(Converters.IntToString))]
+    [JsonPropertyName("tournamentid"), JsonConverter(typeof(Converters.IntToString))]
     public int TournamentID { get; set; }
 
     [JsonPropertyName("parentclass"), JsonConverter(typeof(Converters.IntToString))]
@@ -28,7 +28,7 @@ namespace ScoreboardLiveApi {
     [JsonPropertyName("size"), JsonConverter(typeof(Converters.IntToString))]
     public int Size { get; set; }
 
-    [JsonPropertyName("type")]
+    [JsonPropertyName("classtype")]
     public string? ClassType { get; set; }
 
     public override string ToString() {
